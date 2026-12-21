@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <string>
 #include <vector>
@@ -29,7 +28,8 @@ public:
         type = t;
     }
 
-    virtual ~Jewelry() {}
+    virtual ~Jewelry() {
+    }
 
     int getId() const {
         return id;
@@ -53,31 +53,36 @@ public:
     }
 
     virtual void display() const {
-        cout << type << " | ID: " << id
-             << " | Name: " << name
-             << " | Price: " << price
-             << " | Quantity: " << quantity << endl;
+        cout << "ID: " << id << endl;
+        cout << "Name: " << name << endl;
+        cout << "Price: " << price << endl;
+        cout << "Quantity: " << quantity << endl;
+        cout << "Type: " << type << endl;
     }
 };
 
-// Inheritance
+// Gold Jewelry Class
 class GoldJewelry : public Jewelry {
 public:
     GoldJewelry(int i, string n, double p, int q)
-        : Jewelry(i, n, p, q, "Gold") {}
+        : Jewelry(i, n, p, q, "Gold") {
+    }
 
     void display() const override {
+        cout << "\n--- Gold Jewelry ---" << endl;
         Jewelry::display();
     }
 };
 
-// Inheritance
+// Silver Jewelry Class
 class SilverJewelry : public Jewelry {
 public:
     SilverJewelry(int i, string n, double p, int q)
-        : Jewelry(i, n, p, q, "Silver") {}
+        : Jewelry(i, n, p, q, "Silver") {
+    }
 
     void display() const override {
+        cout << "\n--- Silver Jewelry ---" << endl;
         Jewelry::display();
     }
 };
@@ -98,24 +103,29 @@ public:
 };
 
 // Sorting Functions
-bool goldPriceLess(const GoldJewelry& a, const GoldJewelry& b) {
+bool compareGoldPrice(const GoldJewelry& a, const GoldJewelry& b) {
     return a.getPrice() < b.getPrice();
 }
 
-bool silverPriceLess(const SilverJewelry& a, const SilverJewelry& b) {
+bool compareSilverPrice(const SilverJewelry& a, const SilverJewelry& b) {
     return a.getPrice() < b.getPrice();
 }
 
-// Shop Class
+// Jewelry Shop Class
 class JewelryShop {
 private:
     vector<GoldJewelry> goldItems;
     vector<SilverJewelry> silverItems;
 
-public:
-    JewelryShop() {}
+    vector<string> soldItems;
+    vector<double> soldPrices;
 
-    ~JewelryShop() {}
+public:
+    JewelryShop() {
+    }
+
+    ~JewelryShop() {
+    }
 
     void addGold(GoldJewelry item) {
         goldItems.push_back(item);
@@ -125,90 +135,127 @@ public:
         silverItems.push_back(item);
     }
 
-    // Polymorphism
-    void showJewelry(const Jewelry& item) const {
+    void showJewelry(const Jewelry& item) {
         item.display();
     }
 
-    void displayAll() const {
-        for (const GoldJewelry& item : goldItems)
-            showJewelry(item);
+    void displayAll() {
+        cout << "\n===== Gold Jewelry =====" << endl;
 
-        for (const SilverJewelry& item : silverItems)
-            showJewelry(item);
+        for (int i = 0; i < goldItems.size(); i++) {
+            showJewelry(goldItems[i]);
+        }
+
+        cout << "\n===== Silver Jewelry =====" << endl;
+
+        for (int i = 0; i < silverItems.size(); i++) {
+            showJewelry(silverItems[i]);
+        }
     }
 
-    // Function Overloading: Search by ID
-    void searchJewelry(int id) const {
-        for (const GoldJewelry& item : goldItems) {
-            if (item.getId() == id) {
-                showJewelry(item);
+    // Search by ID
+    void searchJewelry(int id) {
+        for (int i = 0; i < goldItems.size(); i++) {
+            if (goldItems[i].getId() == id) {
+                showJewelry(goldItems[i]);
                 return;
             }
         }
 
-        for (const SilverJewelry& item : silverItems) {
-            if (item.getId() == id) {
-                showJewelry(item);
+        for (int i = 0; i < silverItems.size(); i++) {
+            if (silverItems[i].getId() == id) {
+                showJewelry(silverItems[i]);
                 return;
             }
         }
 
-        cout << "Jewelry not found.\n";
+        cout << "Jewelry not found!" << endl;
     }
 
-    // Function Overloading: Search by Name
-    void searchJewelry(string name) const {
-        for (const GoldJewelry& item : goldItems) {
-            if (item.getName() == name) {
-                showJewelry(item);
+    // Search by Name
+    void searchJewelry(string name) {
+        for (int i = 0; i < goldItems.size(); i++) {
+            if (goldItems[i].getName() == name) {
+                showJewelry(goldItems[i]);
                 return;
             }
         }
 
-        for (const SilverJewelry& item : silverItems) {
-            if (item.getName() == name) {
-                showJewelry(item);
+        for (int i = 0; i < silverItems.size(); i++) {
+            if (silverItems[i].getName() == name) {
+                showJewelry(silverItems[i]);
                 return;
             }
         }
 
-        cout << "Jewelry not found.\n";
+        cout << "Jewelry not found!" << endl;
     }
 
+    // Sell Jewelry
     void sellJewelry(int id, const Customer& customer) {
-        for (GoldJewelry& item : goldItems) {
-            if (item.getId() == id) {
-                if (item.getQuantity() == 0)
-                    throw runtime_error("Item is out of stock");
+        for (int i = 0; i < goldItems.size(); i++) {
+            if (goldItems[i].getId() == id) {
+                if (goldItems[i].getQuantity() == 0)
+                    throw runtime_error("Item is out of stock!");
 
-                item.sellOne();
-                cout << "Sale completed for "
-                     << customer.getName() << ".\n";
+                goldItems[i].sellOne();
+
+                soldItems.push_back(goldItems[i].getName());
+                soldPrices.push_back(goldItems[i].getPrice());
+
+                cout << "Sale completed for " << customer.getName() << endl;
+                cout << "Remaining quantity: "
+                     << goldItems[i].getQuantity() << endl;
                 return;
             }
         }
 
-        for (SilverJewelry& item : silverItems) {
-            if (item.getId() == id) {
-                if (item.getQuantity() == 0)
-                    throw runtime_error("Item is out of stock");
+        for (int i = 0; i < silverItems.size(); i++) {
+            if (silverItems[i].getId() == id) {
+                if (silverItems[i].getQuantity() == 0)
+                    throw runtime_error("Item is out of stock!");
 
-                item.sellOne();
-                cout << "Sale completed for "
-                     << customer.getName() << ".\n";
+                silverItems[i].sellOne();
+
+                soldItems.push_back(silverItems[i].getName());
+                soldPrices.push_back(silverItems[i].getPrice());
+
+                cout << "Sale completed for " << customer.getName() << endl;
+                cout << "Remaining quantity: "
+                     << silverItems[i].getQuantity() << endl;
                 return;
             }
         }
 
-        throw runtime_error("Jewelry ID not found");
+        throw runtime_error("Jewelry ID not found!");
     }
 
-    void sortByPrice() {
-        sort(goldItems.begin(), goldItems.end(), goldPriceLess);
-        sort(silverItems.begin(), silverItems.end(), silverPriceLess);
+    // Show Receipt
+    void showReceipt() {
+        double total = 0;
 
-        cout << "Items sorted by price.\n";
+        cout << "\n===== Purchase Receipt =====" << endl;
+
+        for (int i = 0; i < soldItems.size(); i++) {
+            cout << soldItems[i] << " : "
+                 << soldPrices[i] << endl;
+
+            total += soldPrices[i];
+        }
+
+        cout << "Total Price: " << total << endl;
+        cout << "Thank You for Shopping!" << endl;
+
+        soldItems.clear();
+        soldPrices.clear();
+    }
+
+    // Sort Jewelry by Price
+    void sortByPrice() {
+        sort(goldItems.begin(), goldItems.end(), compareGoldPrice);
+        sort(silverItems.begin(), silverItems.end(), compareSilverPrice);
+
+        cout << "Items sorted by price within each type." << endl;
     }
 };
 
@@ -217,21 +264,24 @@ int main() {
     JewelryShop shop;
     Customer customer("Guest");
 
-    shop.addGold(GoldJewelry(1, "Ring", 150, 3));
-    shop.addSilver(SilverJewelry(2, "Necklace", 70, 2));
+    shop.addGold(GoldJewelry(1, "Gold Ring", 150, 3));
+    shop.addGold(GoldJewelry(2, "Gold Bracelet", 200, 2));
+
+    shop.addSilver(SilverJewelry(3, "Silver Necklace", 70, 4));
+    shop.addSilver(SilverJewelry(4, "Silver Earrings", 50, 5));
 
     int choice;
 
     do {
-        cout << "\n--- Jewelry Shop ---\n";
-        cout << "1. Display items\n";
-        cout << "2. Search by ID\n";
-        cout << "3. Search by name\n";
-        cout << "4. Sell item\n";
-        cout << "5. Sort by price\n";
-        cout << "0. Exit\n";
-        cout << "Choose: ";
+        cout << "\n===== Jewelry Shop Management System =====" << endl;
+        cout << "1. Display All Jewelry" << endl;
+        cout << "2. Search Jewelry by ID" << endl;
+        cout << "3. Search Jewelry by Name" << endl;
+        cout << "4. Sell Jewelry" << endl;
+        cout << "5. Sort Jewelry by Price" << endl;
+        cout << "0. Exit" << endl;
 
+        cout << "Enter your choice: ";
         cin >> choice;
 
         try {
@@ -240,31 +290,44 @@ int main() {
             }
             else if (choice == 2) {
                 int id;
-                cout << "Enter ID: ";
+                cout << "Enter Jewelry ID: ";
                 cin >> id;
+
                 shop.searchJewelry(id);
             }
             else if (choice == 3) {
                 string name;
-                cout << "Enter name: ";
+                cout << "Enter Jewelry Name: ";
                 cin >> name;
+
                 shop.searchJewelry(name);
             }
             else if (choice == 4) {
-                int id;
-                cout << "Enter ID to sell: ";
-                cin >> id;
-                shop.sellJewelry(id, customer);
+                char again;
+
+                do {
+                    int id;
+
+                    cout << "Enter Jewelry ID to sell: ";
+                    cin >> id;
+
+                    shop.sellJewelry(id, customer);
+
+                    cout << "Add another item? (y/n): ";
+                    cin >> again;
+
+                } while (again == 'y' || again == 'Y');
+
+                shop.showReceipt();
             }
             else if (choice == 5) {
                 shop.sortByPrice();
-                shop.displayAll();
             }
             else if (choice == 0) {
-                cout << "Goodbye!\n";
+                cout << "Goodbye!" << endl;
             }
             else {
-                cout << "Invalid choice.\n";
+                cout << "Invalid choice!" << endl;
             }
         }
         catch (const exception& e) {
